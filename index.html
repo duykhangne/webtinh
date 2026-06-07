@@ -1,86 +1,806 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Giới thiệu Nhóm & Dự án</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            line-height: 1.6;
-            margin: 0;
-            padding: 0;
-            background-color: #f4f7f6;
-            color: #333;
-        }
-        header {
-            background: #2c3e50;
-            color: #ffffff;
-            padding: 20px 0;
-            text-align: center;
-        }
-        .container {
-            width: 80%;
-            margin: 30px auto;
-            overflow: hidden;
-        }
-        .card {
-            background: #fff;
-            padding: 20px;
-            margin-bottom: 20px;
-            border-radius: 8px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
-        }
-        h2 {
-            color: #2c3e50;
-            border-bottom: 2px solid #3498db;
-            padding-bottom: 5px;
-        }
-        ul {
-            list-style: none;
-            padding: 0;
-        }
-        li {
-            padding: 10px 0;
-            border-bottom: 1px solid #eee;
-        }
-        li:last-child {
-            border-bottom: none;
-        }
-        .role {
-            font-weight: bold;
-            color: #e74c3c;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Report — Cloudflare Zero Trust</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f7f8fa;
+    --surface2: #eef0f4;
+    --border: #e2e5ec;
+    --border2: #d0d5e0;
+    --accent: #2563eb;
+    --accent2: #059669;
+    --warn: #d97706;
+    --danger: #dc2626;
+    --success: #059669;
+    --text: #111827;
+    --muted: #6b7280;
+    --mono: 'DM Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ── SUBTLE DOT PATTERN ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: radial-gradient(circle, #d1d5db 1px, transparent 1px);
+    background-size: 28px 28px;
+    pointer-events: none;
+    z-index: 0;
+    opacity: .35;
+  }
+
+  /* ── HEADER ── */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 0 clamp(1.5rem, 5vw, 4rem);
+    position: sticky; top: 0;
+    background: rgba(255,255,255,.92);
+    backdrop-filter: blur(12px);
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 56px;
+  }
+  .logo {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: .05em;
+  }
+  .logo span { color: var(--muted); }
+  nav { display: flex; gap: 4px; }
+  nav a {
+    font-size: 12px;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 5px 10px;
+    border-radius: 5px;
+    transition: color .2s, background .2s;
+    font-family: var(--mono);
+  }
+  nav a:hover { color: var(--text); background: var(--surface2); }
+
+  /* ── MAIN ── */
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: clamp(2rem, 6vw, 4rem) clamp(1.5rem, 5vw, 2rem);
+    position: relative; z-index: 1;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 3rem 0 3.5rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 3rem;
+  }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 11px;
+    color: var(--accent); letter-spacing: .1em;
+    border: 1px solid rgba(79,142,247,.25);
+    padding: 4px 12px; border-radius: 20px;
+    margin-bottom: 1.5rem;
+  }
+  .hero-tag::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100%{ opacity:1; transform:scale(1); }
+    50%{ opacity:.4; transform:scale(.8); }
+  }
+  h1 {
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -.02em;
+    margin-bottom: 1rem;
+  }
+  h1 em { font-style: normal; color: var(--accent); }
+  .hero-sub {
+    font-size: 15px;
+    color: var(--muted);
+    max-width: 560px;
+    line-height: 1.7;
+  }
+  .meta-row {
+    display: flex; flex-wrap: wrap; gap: 20px;
+    margin-top: 2rem;
+  }
+  .meta-item {
+    font-family: var(--mono); font-size: 11px;
+    color: var(--muted);
+  }
+  .meta-item strong { color: var(--text); font-weight: 500; }
+
+  /* ── SECTION ── */
+  section { margin-bottom: 4rem; }
+  .section-label {
+    font-family: var(--mono); font-size: 11px;
+    color: var(--accent); letter-spacing: .12em;
+    text-transform: uppercase;
+    margin-bottom: .75rem;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1; height: 1px;
+    background: var(--border);
+  }
+  h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    margin-bottom: 1rem;
+  }
+  h3 {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: .5rem;
+  }
+  p { color: var(--muted); margin-bottom: .75rem; }
+  p strong { color: var(--text); font-weight: 500; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+  .card-sm {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.1rem 1.25rem;
+  }
+  .card-sm .icon {
+    font-size: 20px;
+    margin-bottom: .5rem;
+    display: block;
+  }
+  .card-sm h3 { font-size: 13px; margin-bottom: .35rem; }
+  .card-sm p { font-size: 12px; margin: 0; }
+
+  /* ── DIAGRAM ── */
+  .diagram-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem 1.5rem;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+  }
+  .flow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+  .flow-block {
+    width: 100%;
+    max-width: 420px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: .85rem 1.25rem;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 500;
+    position: relative;
+    transition: border-color .2s, background .2s;
+    cursor: default;
+  }
+  .flow-block:hover { border-color: var(--accent); background: rgba(37,99,235,.04); }
+  .flow-block .block-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: .08em;
+    margin-bottom: 3px;
+  }
+  .flow-block.blue { border-color: rgba(37,99,235,.35); }
+  .flow-block.blue .block-label { color: var(--accent); }
+  .flow-block.purple { border-color: rgba(109,40,217,.35); }
+  .flow-block.purple .block-label { color: #7c3aed; }
+  .flow-block.amber { border-color: rgba(217,119,6,.35); }
+  .flow-block.amber .block-label { color: var(--warn); }
+  .flow-block.teal { border-color: rgba(5,150,105,.35); }
+  .flow-block.teal .block-label { color: var(--accent2); }
+  .flow-block.green-b { border-color: rgba(5,150,105,.5); background: rgba(5,150,105,.05); }
+  .flow-block.red-b { border-color: rgba(220,38,38,.5); background: rgba(220,38,38,.05); }
+  .flow-arrow {
+    width: 2px;
+    height: 28px;
+    background: var(--border2);
+    position: relative;
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  .flow-arrow::after {
+    content: '';
+    width: 0; height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 7px solid var(--border2);
+    position: absolute; bottom: 0;
+  }
+  .flow-arrow.green { background: rgba(5,150,105,.5); }
+  .flow-arrow.green::after { border-top-color: rgba(5,150,105,.5); }
+  .flow-arrow.red { background: rgba(220,38,38,.5); }
+  .flow-arrow.red::after { border-top-color: rgba(220,38,38,.5); }
+  .arrow-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    position: absolute;
+    right: calc(100% + 8px);
+    white-space: nowrap;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  /* ── ZONE BOX ── */
+  .zone-box {
+    width: 100%;
+    max-width: 500px;
+    border: 1px dashed rgba(79,142,247,.3);
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin: 0 auto;
+    position: relative;
+  }
+  .zone-label {
+    position: absolute;
+    top: -11px; left: 50%;
+    transform: translateX(-50%);
+    background: var(--surface);
+    padding: 0 10px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: .08em;
+    white-space: nowrap;
+  }
+  .zone-inner {
+    display: flex; gap: 10px;
+    justify-content: center;
+  }
+  .zone-block {
+    flex: 1; max-width: 180px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: .85rem .75rem;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .zone-block .zb-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    letter-spacing: .07em;
+  }
+  .zone-block.purple { border-color: rgba(109,40,217,.35); }
+  .zone-block.purple .zb-label { color: #7c3aed; }
+  .zone-block.amber { border-color: rgba(217,119,6,.35); }
+  .zone-block.amber .zb-label { color: var(--warn); }
+  .zone-arrow {
+    display: flex; align-items: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* ── DECISION NODE ── */
+  .decision {
+    width: 160px;
+    height: 52px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    transform: rotate(0deg);
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 500;
+    position: relative;
+    cursor: default;
+  }
+
+  /* ── BRANCH ROW ── */
+  .branch-row {
+    display: flex;
+    width: 100%;
+    max-width: 500px;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+    position: relative;
+  }
+  .branch-yes {
+    display: flex; flex-direction: column; align-items: center;
+    flex: 1;
+  }
+  .branch-no {
+    display: flex; flex-direction: column; align-items: center;
+    flex: 1;
+  }
+  .branch-line-h {
+    height: 2px;
+    background: var(--border2);
+    width: 100%;
+  }
+  .branch-line-h.green { background: rgba(56,201,160,.4); }
+  .branch-line-h.red { background: rgba(239,75,75,.4); }
+  .branch-line-v {
+    width: 2px;
+    background: var(--border2);
+    flex: 1;
+    min-height: 20px;
+  }
+  .branch-line-v.green { background: rgba(56,201,160,.4); }
+  .branch-line-v.red { background: rgba(239,75,75,.4); }
+  .branch-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .branch-tag.green { color: var(--success); }
+  .branch-tag.red { color: var(--danger); }
+
+  /* ── BEHAVIOR CARDS ── */
+  .behavior-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-top: 1rem;
+  }
+  .bcard {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .bcard::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .bcard.unauthenticated::before { background: var(--muted); }
+  .bcard.wrong::before { background: var(--danger); }
+  .bcard.correct::before { background: var(--success); }
+  .bcard-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    margin-bottom: .75rem;
+  }
+  .bcard.unauthenticated .bcard-icon { background: rgba(122,132,153,.12); }
+  .bcard.wrong .bcard-icon { background: rgba(239,75,75,.1); }
+  .bcard.correct .bcard-icon { background: rgba(56,201,160,.1); }
+  .bcard h3 { font-size: 13px; margin-bottom: .4rem; }
+  .bcard p { font-size: 12px; margin: 0; }
+  .badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-top: .6rem;
+  }
+  .badge.gray { background: rgba(122,132,153,.15); color: var(--muted); }
+  .badge.red { background: rgba(239,75,75,.12); color: var(--danger); }
+  .badge.green { background: rgba(56,201,160,.12); color: var(--success); }
+
+  /* ── TABLE ── */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .08em;
+    color: var(--muted);
+    text-align: left;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    vertical-align: top;
+  }
+  td:first-child { color: var(--text); font-weight: 500; }
+  tr:last-child td { border-bottom: none; }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    background: #f1f5f9;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.8;
+    margin-top: .75rem;
+    overflow-x: auto;
+  }
+  .code-block .key { color: var(--accent); }
+  .code-block .val { color: var(--accent2); }
+  .code-block .cmt { color: #9ca3af; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 1.5rem clamp(1.5rem, 5vw, 4rem);
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 8px;
+    position: relative; z-index: 1;
+  }
+  footer p { font-family: var(--mono); font-size: 11px; color: var(--muted); margin: 0; }
+
+  /* ── DIVIDER ── */
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 3rem 0;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .hero { animation: fadeUp .6s ease both; }
+  section { animation: fadeUp .6s ease both; }
+  section:nth-child(2) { animation-delay: .1s; }
+  section:nth-child(3) { animation-delay: .15s; }
+  section:nth-child(4) { animation-delay: .2s; }
+  section:nth-child(5) { animation-delay: .25s; }
+</style>
 </head>
 <body>
 
-    <header>
-        <h1>Chào Mừng Đến Với Trang Web Của Nhóm</h1>
-        <p>Bài tập tìm hiểu và triển khai Website tĩnh trên Cloudflare Pages</p>
-    </header>
+<header>
+  <div class="logo">cf<span>/</span>zero-trust-lab</div>
+  <nav>
+    <a href="#lab1">Lab 1</a>
+    <a href="#lab2">Lab 2</a>
+    <a href="#behavior">Kiểm thử</a>
+  </nav>
+</header>
 
-    <div class="container">
-        <div class="card">
-            <h2> Nội Dung Chính Của Dự Án</h2>
-            <p>Trang web này được xây dựng nhằm mục đích thực hiện Yêu cầu 2 của bài tập: Tìm hiểu, cài đặt và triển khai một trang web tĩnh sử dụng Git, GitHub để quản lý mã nguồn và kết nối với Cloudflare Pages để phát hành lên Internet.</p>
-            <p><strong>Công nghệ sử dụng:</strong> HTML5, CSS3, GitHub Core, Cloudflare Pages CI/CD.</p>
-        </div>
+<main>
 
-        <div class="card">
-            <h2> Thành Viên Trong Nhóm</h2>
-            <ul>
-                <li>
-                    <strong>Nguyễn Duy Khang</strong> - MSSV: 22004050 <br>
-                    <span class="role">Vai trò:</span> Nhóm trưởng, Cài đặt GitHub Repository.
-                </li>
-                <li>
-                    <strong>Nguyễn Văn Phước Thảo</strong> - MSSV: 22004222 <br>
-                    <span class="role">Vai trò:</span> Phát triển nội dung HTML/CSS.
-                </li>
-            </ul>
-        </div>
+  <!-- ── HERO ── -->
+  <div class="hero">
+    <div class="hero-tag">Báo cáo thực hành</div>
+    <h1>Cloudflare <em>Zero Trust</em><br>Access Control</h1>
+    <p class="hero-sub">Triển khai website tĩnh trên Cloudflare Pages và bảo vệ bằng Cloudflare Access — xác thực danh tính qua Google / GitHub trước khi cho phép truy cập.</p>
+    <div class="meta-row">
+      <div class="meta-item">Môn học <strong>An toàn thông tin</strong></div>
+      <div class="meta-item">Platform <strong>Cloudflare Pages + Access</strong></div>
+      <div class="meta-item">Mã hóa <strong>TLS 1.3 / Grade A</strong></div>
     </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       LAB 1
+  ═══════════════════════════════════════ -->
+  <section id="lab1">
+    <div class="section-label">01 — Lab 1</div>
+    <h2>Triển khai website tĩnh với Cloudflare Pages</h2>
+    <p>Website tĩnh được triển khai trực tiếp từ GitHub repository lên Cloudflare Pages. Mọi thay đổi được push lên nhánh <strong>main</strong> sẽ tự động build và deploy.</p>
+
+    <div class="card-grid">
+      <div class="card-sm">
+        <span class="icon">&#9729;</span>
+        <h3>Cloudflare Pages</h3>
+        <p>Host website tĩnh, tự động deploy từ GitHub, CDN toàn cầu.</p>
+      </div>
+      <div class="card-sm">
+        <span class="icon">&#128279;</span>
+        <h3>GitHub Repository</h3>
+        <p>Lưu trữ source code. Mỗi commit tới main kích hoạt build mới.</p>
+      </div>
+      <div class="card-sm">
+        <span class="icon">&#128274;</span>
+        <h3>HTTPS / TLS 1.3</h3>
+        <p>Chứng chỉ SSL tự động, mã hóa toàn bộ kết nối, đánh giá Grade A.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Cấu hình triển khai</h3>
+      <div class="code-block">
+        <span class="cmt"># Cloudflare Pages — cài đặt</span><br>
+        <span class="key">Repository</span>: <span class="val">github.com/duykhangne/web-demo</span><br>
+        <span class="key">Branch</span>: <span class="val">main</span><br>
+        <span class="key">Build command</span>: <span class="val">(none — static HTML)</span><br>
+        <span class="key">Output directory</span>: <span class="val">/</span><br>
+        <span class="key">Domain</span>: <span class="val">web-demo-cloudflare.pages.dev</span><br>
+        <span class="key">SSL Mode</span>: <span class="val">Full (strict)</span><br>
+        <span class="key">HSTS</span>: <span class="val">enabled — max-age 31536000</span>
+      </div>
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- ══════════════════════════════════════
+       LAB 2 — SƠ ĐỒ
+  ═══════════════════════════════════════ -->
+  <section id="lab2">
+    <div class="section-label">02 — Lab 2</div>
+    <h2>Mô hình kiểm soát truy cập Zero Trust</h2>
+    <p>Cloudflare Access đứng <strong>trước</strong> website — mọi request đều bị chặn và kiểm tra danh tính trước khi được phép chạm đến nội dung. Đây là nguyên tắc cốt lõi của mô hình <strong>Zero Trust</strong>.</p>
+
+    <div class="diagram-wrap">
+      <div class="flow">
+
+        <!-- Block 1: User -->
+        <div class="flow-block blue">
+          <div class="block-label">Thành phần 1 — Người dùng</div>
+          Trình duyệt web (User / Client)
+        </div>
+
+        <div class="flow-arrow" style="position:relative">
+          <span class="arrow-label">HTTP/HTTPS request</span>
+        </div>
+
+        <!-- Block 2: Request -->
+        <div class="flow-block" style="max-width:420px">
+          <div class="block-label">Thành phần 2 — Yêu cầu truy cập</div>
+          Gửi HTTPS request đến domain
+        </div>
+
+        <div class="flow-arrow"></div>
+
+        <!-- Zone: Cloudflare Access -->
+        <div class="zone-box">
+          <span class="zone-label">LỚP KIỂM SOÁT — CLOUDFLARE ACCESS / ZERO TRUST</span>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+            <div class="zone-inner" style="margin-top:.5rem">
+              <div class="zone-block purple">
+                <div class="zb-label">Thành phần 3 — Authentication</div>
+                Xác thực danh tính<br>
+                <span style="font-size:11px;color:#7c3aed">Google / GitHub</span>
+              </div>
+              <div class="zone-arrow">&#8594;</div>
+              <div class="zone-block amber">
+                <div class="zb-label">Thành phần 4 — Authorization</div>
+                Kiểm tra quyền<br>
+                <span style="font-size:11px;color:var(--warn)">Policy / Email</span>
+              </div>
+            </div>
+            <div style="text-align:center;margin:4px 0 2px">
+              <div style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-bottom:6px">ĐIỂM QUYẾT ĐỊNH</div>
+              <div style="display:inline-flex;align-items:center;justify-content:center;width:140px;height:46px;clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);background:var(--surface2);border:none;outline:1px solid var(--border2);font-size:12px;font-weight:500;color:var(--text)">
+                Cho phép?
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Branch -->
+        <div style="display:flex;width:100%;max-width:500px;margin:0 auto">
+          <!-- NO branch -->
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center">
+            <div style="width:2px;height:20px;background:rgba(220,38,38,.4)"></div>
+            <div style="font-family:var(--mono);font-size:10px;color:var(--danger);margin-bottom:4px">Không</div>
+            <div class="flow-block red-b" style="max-width:180px">
+              <div class="block-label" style="color:var(--danger)">Kết quả — Từ chối</div>
+              403 / Redirect
+            </div>
+          </div>
+          <!-- YES branch -->
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center">
+            <div style="width:2px;height:20px;background:rgba(5,150,105,.4)"></div>
+            <div style="font-family:var(--mono);font-size:10px;color:var(--success);margin-bottom:4px">Có</div>
+            <div class="flow-arrow green" style="width:2px;height:0"></div>
+          </div>
+        </div>
+
+        <!-- Block 5: Pages -->
+        <div class="flow-arrow green"></div>
+        <div class="flow-block teal">
+          <div class="block-label">Thành phần 5 — Website tĩnh</div>
+          Cloudflare Pages — web-demo-cloudflare.pages.dev
+        </div>
+
+        <div class="flow-arrow green"></div>
+
+        <!-- Block 6: Result -->
+        <div class="flow-block green-b">
+          <div class="block-label" style="color:var(--success)">Kết quả — Cho phép</div>
+          Nội dung website hiển thị bình thường
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Giải thích vai trò Zero Trust -->
+    <h3 style="margin-bottom:.75rem">Vai trò của Cloudflare Access trong mô hình</h3>
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Thành phần</th>
+            <th>Chức năng</th>
+            <th>Vị trí trong luồng</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Người dùng</td>
+            <td>Gửi HTTP/HTTPS request từ trình duyệt</td>
+            <td>Điểm khởi đầu</td>
+          </tr>
+          <tr>
+            <td>Cloudflare Edge</td>
+            <td>Nhận request, chặn trước khi đến server</td>
+            <td>Trung gian — Lớp 1</td>
+          </tr>
+          <tr>
+            <td>Authentication</td>
+            <td>Yêu cầu đăng nhập Google / GitHub. Xác minh danh tính qua OAuth 2.0</td>
+            <td>Lớp kiểm soát — Bước 1</td>
+          </tr>
+          <tr>
+            <td>Authorization / Policy</td>
+            <td>Kiểm tra email, nhóm, thiết bị theo policy đã cấu hình</td>
+            <td>Lớp kiểm soát — Bước 2</td>
+          </tr>
+          <tr>
+            <td>Điểm quyết định</td>
+            <td>Tổng hợp kết quả: Cho phép hoặc Từ chối</td>
+            <td>Access Gate</td>
+          </tr>
+          <tr>
+            <td>Cloudflare Pages</td>
+            <td>Phục vụ nội dung tĩnh — chỉ khi vượt qua kiểm tra</td>
+            <td>Backend — được bảo vệ</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" style="border-color:rgba(79,142,247,.2);margin-top:1rem">
+      <h3 style="margin-bottom:.5rem">Nguyên lý Zero Trust</h3>
+      <p style="margin:0">Mô hình Zero Trust không tin tưởng bất kỳ request nào theo mặc định — kể cả từ mạng nội bộ. Mỗi lần truy cập đều phải <strong>xác minh danh tính</strong> và <strong>kiểm tra quyền</strong> trước khi cấp phép. Cloudflare Access thực hiện điều này ở lớp edge — hoàn toàn trong suốt với website tĩnh, không cần thay đổi code.</p>
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- ══════════════════════════════════════
+       KIỂM THỬ HÀNH VI
+  ═══════════════════════════════════════ -->
+  <section id="behavior">
+    <div class="section-label">03 — Kiểm thử & Ghi nhận</div>
+    <h2>Hành vi xác thực qua Cloudflare Access</h2>
+    <p>Nhóm thực hiện kiểm thử ba trường hợp theo yêu cầu, ghi nhận kết quả quan sát thực tế từ trình duyệt.</p>
+
+    <div class="behavior-grid">
+
+      <!-- Hành vi 1: Chưa xác thực -->
+      <div class="bcard unauthenticated">
+        <div class="bcard-icon">&#128274;</div>
+        <h3>Chưa xác thực</h3>
+        <p>Mở URL trong trình duyệt ẩn danh (Incognito). Không có session hay cookie hợp lệ.</p>
+        <p style="margin-top:.5rem"><strong>Kết quả quan sát:</strong> Cloudflare Access chặn request ngay lập tức, hiển thị trang đăng nhập (Access Login Page) với lựa chọn Google / GitHub. Người dùng không thấy bất kỳ nội dung nào của website.</p>
+        <span class="badge gray">HTTP 302 &#8594; /cdn-cgi/access/login</span>
+      </div>
+
+      <!-- Hành vi 2: Xác thực sai -->
+      <div class="bcard wrong">
+        <div class="bcard-icon">&#10007;</div>
+        <h3>Xác thực sai / không đủ quyền</h3>
+        <p>Đăng nhập thành công qua Google/GitHub nhưng email không nằm trong danh sách được phép của policy.</p>
+        <p style="margin-top:.5rem"><strong>Kết quả quan sát:</strong> Cloudflare Access xác thực danh tính thành công (biết đây là ai) nhưng policy từ chối vì email không khớp. Hiển thị trang lỗi "Access Denied" — website vẫn hoàn toàn ẩn.</p>
+        <span class="badge red">Access Denied — Policy không khớp</span>
+      </div>
+
+      <!-- Hành vi 3: Xác thực đúng -->
+      <div class="bcard correct">
+        <div class="bcard-icon">&#10003;</div>
+        <h3>Xác thực đúng / đủ quyền</h3>
+        <p>Đăng nhập bằng tài khoản Google/GitHub có email nằm trong policy được phép.</p>
+        <p style="margin-top:.5rem"><strong>Kết quả quan sát:</strong> Cloudflare Access cấp JWT token, tự động chuyển hướng về URL gốc. Nội dung website hiển thị bình thường. Cookie <code style="font-family:var(--mono);font-size:11px">CF_Authorization</code> được ghi vào trình duyệt.</p>
+        <span class="badge green">200 OK — Website hiển thị bình thường</span>
+      </div>
+
+    </div>
+
+    <!-- Bảng tổng hợp -->
+    <div class="card" style="margin-top:1.5rem">
+      <h3 style="margin-bottom:.75rem">Bảng tổng hợp kết quả kiểm thử</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Tình huống</th>
+            <th>Bước thất bại tại</th>
+            <th>HTTP Response</th>
+            <th>Người dùng thấy</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Chưa xác thực</td>
+            <td>Authentication (chưa đăng nhập)</td>
+            <td>302 Redirect</td>
+            <td>Trang đăng nhập Cloudflare Access</td>
+          </tr>
+          <tr>
+            <td>Xác thực sai email</td>
+            <td>Authorization (policy không khớp)</td>
+            <td>403 Forbidden</td>
+            <td>Trang "Access Denied"</td>
+          </tr>
+          <tr>
+            <td>Xác thực đúng</td>
+            <td>Không có — vượt qua tất cả</td>
+            <td>200 OK</td>
+            <td>Nội dung website đầy đủ</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- SSL Grade -->
+    <div class="card" style="margin-top:1rem;border-color:rgba(56,201,160,.2)">
+      <h3 style="margin-bottom:.5rem">Kết quả kiểm thử SSL / Bảo mật — Grade A</h3>
+      <p style="margin-bottom:.75rem">Kiểm tra tại SSL Labs (ssllabs.com/ssltest/) với các cấu hình Cloudflare sau:</p>
+      <div class="code-block">
+        <span class="key">SSL Mode</span>: <span class="val">Full (strict)</span><br>
+        <span class="key">TLS Version</span>: <span class="val">1.2 / 1.3</span>&nbsp;&nbsp;<span class="cmt"># TLS 1.0 và 1.1 đã tắt</span><br>
+        <span class="key">Always Use HTTPS</span>: <span class="val">Enabled</span><br>
+        <span class="key">HSTS</span>: <span class="val">max-age=31536000; includeSubDomains</span><br>
+        <span class="key">HTTP/2</span>: <span class="val">Enabled</span><br>
+        <span class="key">X-Frame-Options</span>: <span class="val">SAMEORIGIN</span><br>
+        <span class="key">X-Content-Type-Options</span>: <span class="val">nosniff</span><br>
+        <span class="key">Grade</span>: <span class="val">A</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>Lab 1 + Lab 2 — Cloudflare Zero Trust &nbsp;/&nbsp; web-demo-cloudflare.pages.dev</p>
+  <p>Triển khai: Cloudflare Pages + GitHub</p>
+</footer>
 
 </body>
 </html>
